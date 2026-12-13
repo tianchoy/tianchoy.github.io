@@ -19,7 +19,7 @@ gear:
       name: "AirPods 4"
   software:
     - label: "代码编辑器"
-      name: "Wu editor"
+      name: "Wu editor / Winc"
     - label: "iOS"
       name: "Xcode"
     - label: "Android"
@@ -29,7 +29,7 @@ gear:
     - label: "代码托管"
       name: "GitHub"
     - label: "AI 助手"
-      name: "WorkBuddy"
+      name: "CodeBuddy"
     - label: "音乐"
       name: "波点音乐"
 ---

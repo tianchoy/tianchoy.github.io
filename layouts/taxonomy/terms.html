@@ -11,7 +11,7 @@
     {{- if eq $taxonomies "tags" -}}
         {{- $postCount := len (where .Site.RegularPages "Section" "posts") -}}
         {{- $known := slice -}}
-        {{- range site.Data.tagGroups -}}
+        {{- range hugo.Data.tagGroups -}}
             {{- $known = union $known .tags -}}
         {{- end -}}
 
@@ -27,7 +27,7 @@
                 </div>
             </div>
 
-            {{- range site.Data.tagGroups -}}
+            {{- range hugo.Data.tagGroups -}}
                 {{- $group := . -}}
                 {{- $items := slice -}}
                 {{- range $terms -}}

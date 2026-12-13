@@ -32,10 +32,11 @@ jobs:
 
       # v0.170.0 起 Hugo 取消 extended 构建，只剩统一二进制（功能等同旧 extended，
       # 仅移除 libsass）。本站已迁到 dartsass，无需 extended，也不能再传 extended:true。
+      # 2026-12-13：0.170.0 → 0.172.2（本地与 CI 同步升级）。
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: "0.170.0"
+          hugo-version: "0.172.2"
           extended: false
 
       # dartsass 编译需要 PATH 里有原生 `sass` 可执行文件（Hugo 不自带 Dart Sass）。

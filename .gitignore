@@ -8,3 +8,5 @@
 .deploy-auth.json
 # 本地工作笔记（含站点内部信息，不进公开仓库）
 .workbuddy/
+/tools/music-proxy/.site.json
+/tools/music-proxy/deploy.zip

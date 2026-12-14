@@ -53,6 +53,16 @@ bash deploy.sh
 | `lib/site-config.mjs` | `hugo.toml` 与社交配置的读写 |
 | `lib/posts.mjs` | 文章扫描、frontmatter 解析与删除 |
 
+## 音乐页
+
+`/music/` 提供歌曲搜索、在线播放和 MP3 下载，数据源为 https://www.gequbao.com/ 。歌曲宝只给 `/api/*` 开放 CORS，搜索结果页、歌曲详情页和播放链接接口都受同源策略限制，因此页面通过 `hugo.toml` 里 `[params.music].proxy` 指定的代理转发请求：
+
+- **本机写作台**：`proxy = "/api/music-proxy"`，由 `publish-server.mjs` 提供同源代理；先 `hugo -D` 生成 `public/`，再从写作台打开 `/music/` 即可使用。
+- **线上自建代理**：源码在 `tools/music-proxy/netlify/functions/music.mjs`（标准 Fetch 风格，可直接改写到 Cloudflare Workers / 其他 Node 托管）。部署后把代理完整地址写进 `[params.music].proxy`，再 `bash deploy.sh` 发布。
+- 注意：歌曲宝由 Cloudflare 保护，会拦截部分数据中心 IP。若代理部署在 Netlify/Vercel 等平台后返回 Cloudflare 挑战页（403 `Just a moment...`），需换用家庭宽带/住宅 IP 的代理。
+
+代理接口：`search`（关键词搜索）、`detail`（歌曲详情 + 歌词 + play_id）、`play`（换取播放/下载地址）、`file`（MP3 转发下载）、`image`（封面转发）。
+
 ## 访问量统计
 
 统计是**可切换**的，配置在 `hugo.toml` 的 `[params.analytics]`，由 `layouts/partials/stats.html` 按 `provider` 分支注入：

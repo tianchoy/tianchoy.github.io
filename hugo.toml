@@ -147,6 +147,13 @@ summaryLength = 30
   [params.seo]
     image = "/images/og-cover.png"
 
+  # 音乐页：数据源为 www.gequbao.com。歌曲宝的搜索结果页/详情页/播放链接
+  # 都不允许跨域读取，故走一个独立 Netlify Function 转发（源码在 tools/music-proxy）。
+  # 重新部署代理：node tools/music-proxy/deploy.mjs
+  [params.music]
+    # 本地写作台提供同源 /api/music-proxy；线上可填自建代理完整地址。
+    proxy = "/api/music-proxy"
+
   # B3：站点资源改走本地 lib，不再依赖 jsdelivr CDN（国内常超时/被墙）。
   # 对应 assets/data/cdn/local.yml（各 xxxJS/CSS 指向主题内置的本地 lib/ 副本）。
   [params.cdn]
@@ -273,3 +280,8 @@ summaryLength = 30
     identifier = "tags"
     name = "标签"
     url = "/tags/"
+  [[menu.main]]
+    weight = 4
+    identifier = "music"
+    name = "音乐"
+    url = "/music/"

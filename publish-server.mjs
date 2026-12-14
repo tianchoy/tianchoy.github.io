@@ -43,6 +43,7 @@ import {
   deploysPageURL,
   siteName,
 } from "./lib/netlify.mjs";
+import musicProxy from "./tools/music-proxy/netlify/functions/music.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(ROOT, "public");
@@ -473,6 +474,26 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
+    // —— 音乐页代理：复用 tools/music-proxy 的转发逻辑。
+    // 浏览器从本机预览页同源调用，规避歌曲宝接口的 CORS 限制。
+    if (pathname === "/api/music-proxy") {
+      const body = req.method === "POST" ? await readJSON(req) : null;
+      const target = new URL(req.url || "/", `http://${HOST}:${PORT}`);
+      const request = new Request(target, {
+        method: req.method,
+        headers: body ? { "Content-Type": "application/json" } : {},
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const out = await musicProxy(request);
+      const headers = {};
+      out.headers.forEach((value, key) => {
+        headers[key] = value;
+      });
+      res.writeHead(out.status, headers);
+      res.end(Buffer.from(await out.arrayBuffer()));
+      return;
+    }
+
     // —— 页面
     if (PAGES[pathname]) {
       const file = path.join(WEB_DIR, PAGES[pathname]);

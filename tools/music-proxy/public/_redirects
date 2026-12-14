@@ -1,0 +1,9 @@
+# 把歌曲宝的接口和页面经本站转发，浏览器才能跨域读取。
+/api/s                    https://www.gequbao.com/api/s                    200
+/api/pre-s                https://www.gequbao.com/api/pre-s                200
+/api/guess-musics         https://www.gequbao.com/api/guess-musics         200
+/api/query-map            https://www.gequbao.com/api/query-map            200
+/member/common-play-url   https://www.gequbao.com/member/common-play-url   200
+/search-page/*            https://www.gequbao.com/s/:splat                 200
+/music/*                  https://www.gequbao.com/music/:splat             200
+/file/*                   https://:splat                                   200

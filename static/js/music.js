@@ -114,12 +114,12 @@
   }
 
   async function postGQB(path, fields, timeout = 20000) {
-    const body = new URLSearchParams();
+    // 用 FormData（multipart/form-data）触发 CORS 安全请求，避免 OPTIONS 预检：
+    // 歌曲宝的 OPTIONS 响应没有 Access-Control-Allow-Origin，预检必失败。
+    const body = new FormData();
     for (const [k, v] of Object.entries(fields)) body.append(k, String(v));
     const res = await fetch(GQB + path, {
       method: "POST",
-      // 只带 CORS 安全头：歌曲宝 OPTIONS 未开放 X-Requested-With，加了会预检失败。
-      headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
       body,
       signal: AbortSignal.timeout(timeout),
     });

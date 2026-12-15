@@ -3,7 +3,15 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const config = window.MUSIC_CONFIG || {};
+  // Hugo 的 jsonify 经 HTML 管道后可能输出成字符串（线上实测），两种形态都兼容。
+  let config = window.MUSIC_CONFIG || {};
+  if (typeof config === "string") {
+    try {
+      config = JSON.parse(config);
+    } catch {
+      config = {};
+    }
+  }
   const proxy = String(config.proxy || "").replace(/\/+$/, "");
 
   const form = $("music-search-form");

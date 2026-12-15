@@ -64,5 +64,5 @@
 <script>
   window.MUSIC_CONFIG = {{ dict "proxy" (.Site.Params.music.proxy | default "") | jsonify }};
 </script>
-<script src="/js/music.js" defer></script>
+<script src="/js/music.js?v=2" defer></script>
 {{ end }}

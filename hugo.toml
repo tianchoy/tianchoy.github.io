@@ -150,9 +150,9 @@ summaryLength = 30
   # 每日一首歌：由写作台「站点设置 → 每日一首歌」上传音频后写入。
   # audioURL 为空时，前台不渲染悬浮播放按钮。
   [params.music]
-    title = ""
-    artist = ""
-    audioURL = ""
+    title = "今夜不回家"
+    artist = "供销社乐队"
+    audioURL = "/audio/daily-20261215-e445933ca6.mp3"
 
   # B3：站点资源改走本地 lib，不再依赖 jsdelivr CDN（国内常超时/被墙）。
   # 对应 assets/data/cdn/local.yml（各 xxxJS/CSS 指向主题内置的本地 lib/ 副本）。
@@ -241,7 +241,7 @@ summaryLength = 30
     Bilibili = ""
     Email = "tianchoy@live.com"
     # social.yml 的 rss 项自带 Url: /index.xml，值给 true 就只显示图标、不再拼账号
-    RSS = true
+    RSS = "true"
 
   [params.page]
     [params.page.toc]

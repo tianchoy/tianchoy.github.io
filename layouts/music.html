@@ -68,12 +68,17 @@
         <button type="button" class="music-icon-btn" id="music-embed-close" aria-label="关闭面板"><i class="fas fa-times"></i></button>
       </span>
     </div>
-    <iframe id="music-iframe" title="歌曲宝播放器" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    <div class="music-embed-fallback" id="music-embed-fallback">
+      <p>歌曲宝限制了页面内嵌，请在新标签页打开后播放/下载。</p>
+      <a id="music-embed-open-big" href="https://www.gequbao.com/" target="_blank" rel="noopener noreferrer">打开歌曲宝</a>
+      <button type="button" id="music-embed-try">仍要尝试内嵌</button>
+    </div>
+    <iframe id="music-iframe" title="歌曲宝播放器" loading="lazy" referrerpolicy="no-referrer" hidden></iframe>
   </div>
 </section>
 
 <script>
   window.MUSIC_CONFIG = {{ dict "proxy" (.Site.Params.music.proxy | default "") | jsonify }};
 </script>
-<script src="/js/music.js?v=8" defer></script>
+<script src="/js/music.js?v=9" defer></script>
 {{ end }}

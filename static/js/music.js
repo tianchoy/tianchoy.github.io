@@ -38,6 +38,9 @@
   const iframe = $("music-iframe");
   const embedClose = $("music-embed-close");
   const embedOpen = $("music-embed-open");
+  const embedOpenBig = $("music-embed-open-big");
+  const embedTry = $("music-embed-try");
+  const embedFallback = $("music-embed-fallback");
 
   const audio = new Audio();
   audio.preload = "metadata";
@@ -130,8 +133,13 @@
 
   function showEmbed(url, tip) {
     state.mode = "embed";
-    iframe.src = url;
+    // 歌曲宝在挑战页会返回 X-Frame-Options: sameorigin，内嵌会失败。
+    // 默认只显示「新标签打开」兜底；用户愿意时再尝试内嵌。
+    iframe.removeAttribute("src");
+    iframe.hidden = true;
+    embedFallback.hidden = false;
     embedOpen.href = url;
+    embedOpenBig.href = url;
     embedBox.hidden = false;
     embedBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     if (tip) setStatus(tip);
@@ -397,7 +405,14 @@
   downloadBtn.addEventListener("click", download);
   embedClose.addEventListener("click", () => {
     embedBox.hidden = true;
+    iframe.hidden = true;
     iframe.removeAttribute("src");
+  });
+  embedTry.addEventListener("click", () => {
+    const url = embedOpen.href;
+    embedFallback.hidden = true;
+    iframe.hidden = false;
+    iframe.src = url;
   });
   closeBtn.addEventListener("click", () => {
     audio.pause();

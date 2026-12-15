@@ -237,6 +237,22 @@
   white-space: nowrap;
 }
 .music-embed-actions a:hover { text-decoration: underline; }
+.music-embed-fallback { padding: 1.2rem; text-align: center; }
+.music-embed-fallback p { margin: 0 0 .8rem; font-size: .85rem; color: var(--music-muted); }
+.music-embed-fallback a, .music-embed-fallback button {
+  display: inline-block;
+  margin: 0 .3rem;
+  padding: .45rem 1rem;
+  border: 0;
+  border-radius: .5rem;
+  background: var(--music-accent);
+  color: #fff;
+  font-size: .85rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.music-embed-fallback button { background: var(--music-card); color: var(--music-text); border: 1px solid var(--music-border); }
+.music-embed iframe[hidden] { display: none; }
 .music-embed iframe {
   display: block;
   width: 100%;

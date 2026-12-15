@@ -42,3 +42,10 @@
 {{- if hasPrefix .RelPermalink "/categories/" -}}
 <meta name="robots" content="noindex,follow">
 {{- end -}}
+
+{{/* 每日一首歌：仅在首页、文章列表页、文章详情页按需加载悬浮播放器样式。 */}}
+{{- $music := .Site.Params.music | default dict -}}
+{{- $audio := $music.audioURL | default "" -}}
+{{- if and $audio (or .IsHome (eq .Section "posts")) -}}
+<link rel="stylesheet" href="/css/daily-song.css">
+{{- end -}}

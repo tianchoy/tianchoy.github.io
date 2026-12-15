@@ -43,7 +43,7 @@
 <main class="page">
   <div class="page-head">
     <h1>站点设置</h1>
-    <p>改动直接写入 <code style="font-family:var(--mono)">hugo.toml</code> 与 <code style="font-family:var(--mono)">static/images/</code>，保存后可选择立即发布。</p>
+    <p>改动直接写入 <code style="font-family:var(--mono)">hugo.toml</code> 与 <code style="font-family:var(--mono)">static/images/</code>、<code style="font-family:var(--mono)">static/audio/</code>，保存后可选择立即发布。</p>
   </div>
 
   <div id="result"></div>
@@ -106,6 +106,38 @@
               <div class="pp-title" id="ppTitle">—</div>
               <div class="pp-subtitle" id="ppSubtitle"></div>
               <div class="pp-social" id="ppSocial"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 每日一首歌 -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">每日一首歌</span>
+        <span class="hint">上传后显示在首页、文章列表页、文章详情页右侧</span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="musicTitle">歌曲名</label>
+            <input id="musicTitle" type="text" placeholder="例如：稻香" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="musicArtist">歌手</label>
+            <input id="musicArtist" type="text" placeholder="例如：周杰伦" autocomplete="off">
+          </div>
+          <div class="field full">
+            <label>音乐文件</label>
+            <div class="dropzone" id="musicDropzone">点击选择，或把音频拖到这里 · MP3 / M4A / AAC / OGG / WAV / FLAC，最大 30MB</div>
+            <input type="file" id="musicFile" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,audio/flac,.mp3,.m4a,.aac,.ogg,.wav,.flac" hidden>
+            <span class="hint" id="musicHint">当前没有歌曲；上传后首页、文章列表页、文章详情页右侧会出现“每日一首歌”悬浮按钮。请只上传你本人创作或已获授权的音频。</span>
+          </div>
+          <div class="field full" id="musicCurrent" hidden>
+            <audio id="musicPreview" controls preload="metadata" style="width:100%"></audio>
+            <div>
+              <button class="btn btn-ghost btn-sm" id="btnMusicClear" type="button">移除当前歌曲</button>
             </div>
           </div>
         </div>
@@ -249,10 +281,20 @@
   const newValueEl = $('newSocialValue');
   const resultEl = $('result');
   const dirtyHint = $('dirtyHint');
+  const musicTitleEl = $('musicTitle');
+  const musicArtistEl = $('musicArtist');
+  const musicDropzone = $('musicDropzone');
+  const musicFileInput = $('musicFile');
+  const musicPreview = $('musicPreview');
+  const musicCurrent = $('musicCurrent');
+  const musicHint = $('musicHint');
 
   let catalog = [];
   let social = [];           // [{key, value}]
   let pendingAvatar = null;  // File
+  let musicAudioURL = '';
+  let pendingMusicFile = null;
+  let pendingMusicPreviewURL = '';
   let dirty = false;
 
   function markDirty() {
@@ -264,6 +306,34 @@
   function clearDirty() {
     dirty = false;
     dirtyHint.textContent = '';
+  }
+
+  function revokePendingMusicPreview() {
+    if (pendingMusicPreviewURL) {
+      URL.revokeObjectURL(pendingMusicPreviewURL);
+      pendingMusicPreviewURL = '';
+    }
+  }
+
+  const MUSIC_HINT_EMPTY =
+    '当前没有歌曲；上传后首页、文章列表页、文章详情页右侧会出现“每日一首歌”悬浮按钮。请只上传你本人创作或已获授权的音频。';
+
+  function updateMusicUI() {
+    musicPreview.pause();
+    if (pendingMusicFile) {
+      musicPreview.src = pendingMusicPreviewURL;
+      musicCurrent.hidden = false;
+      musicHint.textContent = `已选择：${pendingMusicFile.name}（保存后上传并生效）`;
+    } else if (musicAudioURL) {
+      musicPreview.src = musicAudioURL;
+      musicCurrent.hidden = false;
+      musicHint.textContent = '当前歌曲已上传，保存后同步到站点。';
+    } else {
+      musicPreview.removeAttribute('src');
+      musicPreview.load();
+      musicCurrent.hidden = true;
+      musicHint.textContent = MUSIC_HINT_EMPTY;
+    }
   }
 
   function updateProfilePreview() {
@@ -293,6 +363,14 @@
     subtitleEl.value = site.subtitle || '';
     avatarImg.src = site.avatarURL || '/images/profile.jpg';
     pendingAvatar = null;
+
+    const music = data.music || {};
+    musicTitleEl.value = music.title || '';
+    musicArtistEl.value = music.artist || '';
+    musicAudioURL = music.audioURL || '';
+    revokePendingMusicPreview();
+    pendingMusicFile = null;
+    updateMusicUI();
 
     social = (data.social || []).map((s) => ({ key: s.key, value: s.value }));
 
@@ -465,6 +543,60 @@
     pickFile(f);
   });
 
+  /* ---------- 每日一首歌 ---------- */
+
+  const MUSIC_FILE_RE = /\.(mp3|m4a|aac|ogg|wav|flac)$/i;
+
+  function pickMusicFile(file) {
+    if (!file) return;
+    if (!MUSIC_FILE_RE.test(file.name || '')) {
+      toast('只支持 MP3 / M4A / AAC / OGG / WAV / FLAC 音频', 'err');
+      return;
+    }
+    if (file.size > 30 * 1024 * 1024) {
+      toast('音频超过 30MB，请压缩后再上传', 'err');
+      return;
+    }
+    revokePendingMusicPreview();
+    pendingMusicFile = file;
+    pendingMusicPreviewURL = URL.createObjectURL(file);
+    if (!musicTitleEl.value.trim()) {
+      musicTitleEl.value = file.name.replace(/\.[^.]+$/, '');
+    }
+    updateMusicUI();
+    markDirty();
+  }
+
+  musicDropzone.addEventListener('click', () => musicFileInput.click());
+  musicFileInput.addEventListener('change', () => {
+    pickMusicFile(musicFileInput.files[0]);
+    musicFileInput.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach((ev) =>
+    musicDropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      musicDropzone.classList.add('is-over');
+    })
+  );
+  ['dragleave', 'drop'].forEach((ev) =>
+    musicDropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      musicDropzone.classList.remove('is-over');
+    })
+  );
+  musicDropzone.addEventListener('drop', (e) => {
+    pickMusicFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+  });
+
+  $('btnMusicClear').addEventListener('click', () => {
+    revokePendingMusicPreview();
+    pendingMusicFile = null;
+    musicAudioURL = '';
+    updateMusicUI();
+    markDirty();
+  });
+
   /* ---------- 访问统计 ---------- */
 
   const anProvider = $('anProvider');
@@ -568,7 +700,7 @@
 
   /* ---------- 保存 ---------- */
 
-  [siteTitleEl, profileTitleEl, descEl, subtitleEl].forEach((el) =>
+  [siteTitleEl, profileTitleEl, descEl, subtitleEl, musicTitleEl, musicArtistEl].forEach((el) =>
     el.addEventListener('input', markDirty)
   );
 
@@ -628,6 +760,21 @@
         toast('头像已更新');
       }
 
+      if (pendingMusicFile) {
+        const res = await fetch(`/api/music/upload?filename=${encodeURIComponent(pendingMusicFile.name)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': pendingMusicFile.type || 'application/octet-stream' },
+          body: pendingMusicFile,
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || '音乐上传失败');
+        musicAudioURL = data.audioURL;
+        revokePendingMusicPreview();
+        pendingMusicFile = null;
+        updateMusicUI();
+        toast('音乐已上传');
+      }
+
       const data = await api('/api/site', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -638,6 +785,11 @@
           subtitle: subtitleEl.value.trim(),
           social,
           analytics,
+          music: {
+            title: musicTitleEl.value.trim(),
+            artist: musicArtistEl.value.trim(),
+            audioURL: musicAudioURL,
+          },
           deploy: Boolean(deploy),
         }),
       });

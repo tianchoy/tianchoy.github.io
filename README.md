@@ -53,14 +53,14 @@ bash deploy.sh
 | `lib/site-config.mjs` | `hugo.toml` 与社交配置的读写 |
 | `lib/posts.mjs` | 文章扫描、frontmatter 解析与删除 |
 
-## 音乐页
+## 每日一首歌
 
-`/music/` 提供纯前端的歌曲搜索、在线试听和片段下载，无需代理、无需后端：
+旧版 `/music/` 音乐页已移除，改为后台配置一首歌曲，在首页、文章列表页（`/posts/`）、文章详情页右侧显示“每日一首歌”悬浮播放按钮：
 
-- **搜索 / 播放**：`https://itunes.apple.com/search`（开放 CORS，默认 `country=hk`，中文与英文曲库覆盖较好），返回歌曲、封面和 30 秒 `previewUrl`，播放器直接播放该预览。
-- **歌词**：`https://lrclib.net/api/get`（开放 CORS），先按歌名、歌手、专辑和时长精确匹配，失败再按歌名与歌手重试；匹配到就显示，失败不影响播放。
-- **下载**：下载按钮保存 30 秒试听片段（`.m4a`）；完整版通过播放器右侧的 Apple Music 链接收听。iTunes 不提供完整 MP3，任何站点也无权提供付费音乐的无授权下载。
-- 旧版歌曲宝代理代码仍保留在 `tools/music-proxy/`，已被页面弃用；`[params.music].proxy` 为空即可。
+- **后台上传**：写作台 → 站点设置 → 每日一首歌，选择音频（MP3 / M4A / AAC / OGG / WAV / FLAC，最大 30MB），可填歌曲名与歌手；保存并发布后生效。
+- **存储与配置**：音频保存在 `static/audio/`，由 `publish-server.mjs` 的 `/audio/` 路由直接提供预览；配置写入 `hugo.toml` 的 `[params.music]`（`title`、`artist`、`audioURL`）。替换或移除歌曲时旧文件会自动清理。
+- **前台显示**：`layouts/partials/daily-song.html` 输出悬浮按钮，`static/css/daily-song.css` + `static/js/daily-song.js` 负责样式与播放控制；首页、`/posts/` 列表页和文章详情页已接入，未配置 `audioURL` 时不显示。
+- 请只上传你本人创作或已获得授权的音频。
 
 ## 访问量统计
 

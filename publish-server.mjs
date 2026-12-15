@@ -21,6 +21,7 @@ import {
   saveSiteSettings,
   saveAvatarFile,
   saveUploadedImage,
+  saveMusicAudio,
   avatarExtFor,
 } from "./lib/site-config.mjs";
 import { listPosts, deletePosts, readPost, savePost, postPermalink, siteBaseURL } from "./lib/posts.mjs";
@@ -43,7 +44,6 @@ import {
   deploysPageURL,
   siteName,
 } from "./lib/netlify.mjs";
-import musicProxy from "./tools/music-proxy/netlify/functions/music.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(ROOT, "public");
@@ -77,6 +77,13 @@ const MIME = {
   ".xml": "application/xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",
+  ".m4a": "audio/mp4",
+  ".mp3": "audio/mpeg",
+  ".aac": "audio/aac",
+  ".ogg": "audio/ogg",
+  ".wav": "audio/wav",
+  ".flac": "audio/flac",
+  ".lrc": "text/plain; charset=utf-8",
 };
 
 const PAGES = {
@@ -474,26 +481,6 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
-    // —— 音乐页代理：复用 tools/music-proxy 的转发逻辑。
-    // 浏览器从本机预览页同源调用，规避歌曲宝接口的 CORS 限制。
-    if (pathname === "/api/music-proxy") {
-      const body = req.method === "POST" ? await readJSON(req) : null;
-      const target = new URL(req.url || "/", `http://${HOST}:${PORT}`);
-      const request = new Request(target, {
-        method: req.method,
-        headers: body ? { "Content-Type": "application/json" } : {},
-        body: body ? JSON.stringify(body) : undefined,
-      });
-      const out = await musicProxy(request);
-      const headers = {};
-      out.headers.forEach((value, key) => {
-        headers[key] = value;
-      });
-      res.writeHead(out.status, headers);
-      res.end(Buffer.from(await out.arrayBuffer()));
-      return;
-    }
-
     // —— 页面
     if (PAGES[pathname]) {
       const file = path.join(WEB_DIR, PAGES[pathname]);
@@ -532,6 +519,18 @@ const server = http.createServer(async (req, res) => {
       return res.end("Not Found");
     }
 
+    // —— 本地学习用音频：直接读 static/audio/，不经过构建产物。
+    // 只监听 127.0.0.1，且 .gitignore 排除该目录，音频不会被部署到公开站点。
+    if (pathname.startsWith("/audio/")) {
+      const rel = pathname.slice("/audio/".length);
+      const fromStatic = await resolveFile(path.join(ROOT, "static", "audio"), rel);
+      if (fromStatic) return sendFile(res, fromStatic, "no-cache");
+      const fromPublic = await resolveFile(path.join(PUBLIC_DIR, "audio"), rel);
+      if (fromPublic) return sendFile(res, fromPublic, "no-cache");
+      res.writeHead(404);
+      return res.end("Not Found");
+    }
+
     // —— API
     if (pathname === "/api/ping") {
       return sendJSON(res, 200, { ok: true, app: "写作台", root: ROOT, port: PORT, pid: process.pid });
@@ -542,8 +541,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === "/api/site" && req.method === "GET") {
-      const { site, social, analytics, catalog } = await readSiteSettings();
-      return sendJSON(res, 200, { ok: true, site, social, analytics, catalog });
+      const { site, social, analytics, catalog, music } = await readSiteSettings();
+      return sendJSON(res, 200, { ok: true, site, social, analytics, catalog, music });
     }
 
     if (pathname === "/api/site" && req.method === "POST") {
@@ -559,6 +558,7 @@ const server = http.createServer(async (req, res) => {
         social: result.social,
         analytics: result.analytics,
         catalog: result.catalog,
+        music: result.music,
         deployed: deploy.ok,
         error: deploy.ok ? undefined : `部署失败（退出码 ${deploy.code}）`,
         deploy,
@@ -606,6 +606,14 @@ const server = http.createServer(async (req, res) => {
       }
       const buf = await readBody(req, 13 * 1024 * 1024);
       const saved = await saveUploadedImage(buf, type);
+      return sendJSON(res, 200, { ok: true, ...saved });
+    }
+
+    // 每日一首歌：上传音频文件（raw body），返回站内 /audio/ 地址。
+    if (pathname === "/api/music/upload" && req.method === "POST") {
+      const buf = await readBody(req, 30 * 1024 * 1024);
+      const filename = url.searchParams.get("filename") || "";
+      const saved = await saveMusicAudio(buf, req.headers["content-type"], filename);
       return sendJSON(res, 200, { ok: true, ...saved });
     }
 

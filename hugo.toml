@@ -151,7 +151,7 @@ summaryLength = 30
   # 都不允许跨域读取，故走 Cloudflare Worker 转发（源码在 tools/music-proxy）。
   # 重新部署代理：cd tools/music-proxy && npx wrangler deploy
   [params.music]
-    proxy = "https://www.gequbao.com/api/"
+    proxy = "https://tianchoy-music-proxy.tianchoy-signin.workers.dev"
 
   # B3：站点资源改走本地 lib，不再依赖 jsdelivr CDN（国内常超时/被墙）。
   # 对应 assets/data/cdn/local.yml（各 xxxJS/CSS 指向主题内置的本地 lib/ 副本）。

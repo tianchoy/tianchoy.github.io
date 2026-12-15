@@ -55,18 +55,12 @@ bash deploy.sh
 
 ## 音乐页
 
-`/music/` 提供歌曲搜索、在线播放和 MP3 下载，数据源为 https://www.gequbao.com/ 。歌曲宝只给 `/api/*` 开放 CORS，搜索结果页、歌曲详情页和播放链接接口都受同源策略限制，因此页面通过 `hugo.toml` 里 `[params.music].proxy` 指定的代理转发请求：
+`/music/` 提供纯前端的歌曲搜索、在线试听和片段下载，无需代理、无需后端：
 
-- **本机写作台**：`proxy = "/api/music-proxy"`，由 `publish-server.mjs` 提供同源代理；先 `hugo -D` 生成 `public/`，再从写作台打开 `/music/` 即可使用。
-- **线上代理（推荐：家里常开机器 + Cloudflare Tunnel）**：歌曲宝会拦截数据中心 IP，代理必须跑在住宅宽带的出口上。
-  1. 在家里常开的电脑/NAS 上运行：`PORT=8787 node tools/music-proxy/server.mjs`（可用 `pm2`/`launchd` 常驻）。
-  2. 用 Cloudflare Tunnel 暴露，无需公网 IP 和端口映射：`cloudflared tunnel --url http://localhost:8787`，得到形如 `https://xxx.trycloudflare.com` 的地址。
-  3. 把该地址写进 `hugo.toml` 的 `[params.music].proxy`，再 `bash deploy.sh` 发布。
-- **Cloudflare Workers（备选）**：`tools/music-proxy/worker.js` + `wrangler.toml`，部署命令 `cd tools/music-proxy && npx wrangler deploy`。Workers 出口同样可能被歌曲宝拦截；若 `?action=search` 返回 `上游返回 HTTP 403` 就改用上面的住宅宽带方案。workers.dev 域名在国内也可能较慢，可在 Cloudflare 给 Worker 绑自有域名路由。
-- **无后端兜底（嵌入模式）**：代理返回 403/500/未配置时，页面自动改用歌曲宝开放 CORS 的 `/api/s`、`/api/pre-s`、`/api/guess-musics` 取歌曲列表，并在页面内用 iframe 载入 `https://www.gequbao.com/music/<id>`，播放和下载按钮由歌曲宝原生面板提供。这样即使没有代理或家里没有常开机器，访客用自己的浏览器也能搜索、播放、下载。
-- **本地写作台**：`/api/music-proxy` 由 `publish-server.mjs` 提供，仅在 `127.0.0.1:4321` 预览时可用。
-
-代理接口：`search`（关键词搜索）、`detail`（歌曲详情 + 歌词 + play_id）、`play`（换取播放/下载地址）、`file`（MP3 转发下载）、`image`（封面转发）。
+- **搜索 / 播放**：`https://itunes.apple.com/search`（开放 CORS，默认 `country=hk`，中文与英文曲库覆盖较好），返回歌曲、封面和 30 秒 `previewUrl`，播放器直接播放该预览。
+- **歌词**：`https://lrclib.net/api/get`（开放 CORS），先按歌名、歌手、专辑和时长精确匹配，失败再按歌名与歌手重试；匹配到就显示，失败不影响播放。
+- **下载**：下载按钮保存 30 秒试听片段（`.m4a`）；完整版通过播放器右侧的 Apple Music 链接收听。iTunes 不提供完整 MP3，任何站点也无权提供付费音乐的无授权下载。
+- 旧版歌曲宝代理代码仍保留在 `tools/music-proxy/`，已被页面弃用；`[params.music].proxy` 为空即可。
 
 ## 访问量统计
 

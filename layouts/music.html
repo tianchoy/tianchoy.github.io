@@ -63,7 +63,10 @@
   <div class="music-embed" id="music-embed" hidden>
     <div class="music-embed-head">
       <span><i class="fas fa-external-link-alt" aria-hidden="true"></i> 歌曲宝播放面板（播放/下载请使用面板内按钮）</span>
-      <button type="button" class="music-icon-btn" id="music-embed-close" aria-label="关闭面板"><i class="fas fa-times"></i></button>
+      <span class="music-embed-actions">
+        <a id="music-embed-open" href="https://www.gequbao.com/" target="_blank" rel="noopener noreferrer">在新标签打开</a>
+        <button type="button" class="music-icon-btn" id="music-embed-close" aria-label="关闭面板"><i class="fas fa-times"></i></button>
+      </span>
     </div>
     <iframe id="music-iframe" title="歌曲宝播放器" loading="lazy" referrerpolicy="no-referrer"></iframe>
   </div>
@@ -72,5 +75,5 @@
 <script>
   window.MUSIC_CONFIG = {{ dict "proxy" (.Site.Params.music.proxy | default "") | jsonify }};
 </script>
-<script src="/js/music.js?v=7" defer></script>
+<script src="/js/music.js?v=8" defer></script>
 {{ end }}

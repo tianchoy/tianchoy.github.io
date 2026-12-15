@@ -37,6 +37,7 @@
   const embedBox = $("music-embed");
   const iframe = $("music-iframe");
   const embedClose = $("music-embed-close");
+  const embedOpen = $("music-embed-open");
 
   const audio = new Audio();
   audio.preload = "metadata";
@@ -130,6 +131,7 @@
   function showEmbed(url, tip) {
     state.mode = "embed";
     iframe.src = url;
+    embedOpen.href = url;
     embedBox.hidden = false;
     embedBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     if (tip) setStatus(tip);

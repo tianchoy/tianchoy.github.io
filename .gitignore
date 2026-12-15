@@ -10,3 +10,4 @@
 .workbuddy/
 /tools/music-proxy/.site.json
 /tools/music-proxy/deploy.zip
+/tools/music-proxy/selftest/

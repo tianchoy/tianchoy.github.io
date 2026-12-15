@@ -58,12 +58,12 @@ bash deploy.sh
 `/music/` 提供歌曲搜索、在线播放和 MP3 下载，数据源为 https://www.gequbao.com/ 。歌曲宝只给 `/api/*` 开放 CORS，搜索结果页、歌曲详情页和播放链接接口都受同源策略限制，因此页面通过 `hugo.toml` 里 `[params.music].proxy` 指定的代理转发请求：
 
 - **本机写作台**：`proxy = "/api/music-proxy"`，由 `publish-server.mjs` 提供同源代理；先 `hugo -D` 生成 `public/`，再从写作台打开 `/music/` 即可使用。
-- **线上代理（Cloudflare Workers）**：`tools/music-proxy/worker.js` + `wrangler.toml` 复用同一份转发逻辑。重新部署：
-  ```bash
-  cd tools/music-proxy && npx wrangler deploy
-  ```
-  部署后把返回的 workers.dev 地址写进 `[params.music].proxy`，再 `bash deploy.sh` 发布博客。
-- 注意：歌曲宝由 Cloudflare 保护，Netlify/Vercel 等数据中心 IP 会收到挑战页（403 `Just a moment...`）。Workers.dev 域名在国内可能较慢或被拦，如有自有域名可在 Cloudflare 里给这个 Worker 绑自定义路由，并把 `[params.music].proxy` 换成该域名。
+- **线上代理（推荐：家里常开机器 + Cloudflare Tunnel）**：歌曲宝会拦截数据中心 IP，代理必须跑在住宅宽带的出口上。
+  1. 在家里常开的电脑/NAS 上运行：`PORT=8787 node tools/music-proxy/server.mjs`（可用 `pm2`/`launchd` 常驻）。
+  2. 用 Cloudflare Tunnel 暴露，无需公网 IP 和端口映射：`cloudflared tunnel --url http://localhost:8787`，得到形如 `https://xxx.trycloudflare.com` 的地址。
+  3. 把该地址写进 `hugo.toml` 的 `[params.music].proxy`，再 `bash deploy.sh` 发布。
+- **Cloudflare Workers（备选）**：`tools/music-proxy/worker.js` + `wrangler.toml`，部署命令 `cd tools/music-proxy && npx wrangler deploy`。Workers 出口同样可能被歌曲宝拦截；若 `?action=search` 返回 `上游返回 HTTP 403` 就改用上面的住宅宽带方案。workers.dev 域名在国内也可能较慢，可在 Cloudflare 给 Worker 绑自有域名路由。
+- **本地写作台**：`/api/music-proxy` 由 `publish-server.mjs` 提供，仅在 `127.0.0.1:4321` 预览时可用。
 
 代理接口：`search`（关键词搜索）、`detail`（歌曲详情 + 歌词 + play_id）、`play`（换取播放/下载地址）、`file`（MP3 转发下载）、`image`（封面转发）。
 

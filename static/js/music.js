@@ -13,6 +13,7 @@
     }
   }
   const proxy = String(config.proxy || "").replace(/\/+$/, "");
+  const GQB = "https://www.gequbao.com";
 
   const form = $("music-search-form");
   const input = $("music-query");
@@ -33,12 +34,19 @@
   const closeBtn = $("music-close");
   const lyricsBox = $("music-lyrics");
   const lyricsText = $("music-lyrics-text");
+  const embedBox = $("music-embed");
+  const iframe = $("music-iframe");
+  const embedClose = $("music-embed-close");
 
   const audio = new Audio();
   audio.preload = "metadata";
   audio.volume = 0.8;
 
-  const state = { songs: [], current: null, detail: null, playUrl: "", usedProxyFile: false, token: 0 };
+  const state = {
+    songs: [], current: null, detail: null, playUrl: "", usedProxyFile: false, token: 0,
+    // 代理不可用时自动切到嵌入模式：搜索用歌曲宝开放的 /api/*，播放下载走站内 iframe。
+    mode: "proxy",
+  };
 
   function setStatus(text, isError = false) {
     statusEl.textContent = text;
@@ -105,6 +113,64 @@
     setStatus(`「${keyword}」找到 ${state.songs.length} 首歌曲${partial ? "（联想结果）" : ""}，点击即可播放。`);
   }
 
+  async function postGQB(path, fields, timeout = 20000) {
+    const body = new URLSearchParams();
+    for (const [k, v] of Object.entries(fields)) body.append(k, String(v));
+    const res = await fetch(GQB + path, {
+      method: "POST",
+      // 只带 CORS 安全头：歌曲宝 OPTIONS 未开放 X-Requested-With，加了会预检失败。
+      headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+      body,
+      signal: AbortSignal.timeout(timeout),
+    });
+    if (!res.ok) throw new Error(`歌曲宝返回 HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function showEmbed(url, tip) {
+    state.mode = "embed";
+    iframe.src = url;
+    embedBox.hidden = false;
+    embedBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (tip) setStatus(tip);
+  }
+
+  // 无后端兜底：歌曲宝 /api/* 开放 CORS，可直接取到歌曲 id；播放/下载交给站内 iframe。
+  async function searchEmbed(keyword, token) {
+    const [pre, guess, route] = await Promise.allSettled([
+      postGQB("/api/pre-s", { keyword }),
+      postGQB("/api/guess-musics", { keyword }),
+      postGQB("/api/s", { keyword }),
+    ]);
+    if (token !== state.token) return;
+
+    const songs = [];
+    const seen = new Set();
+    const add = (id, title, artist) => {
+      const key = String(id || "");
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      songs.push({ id: key, title: title || "未命名歌曲", artist: artist || "", url: `${GQB}/music/${key}` });
+    };
+    if (guess.status === "fulfilled" && guess.value?.code === 1) {
+      for (const item of guess.value.data || []) add(item.business_key || item.id, item.title, item.author);
+    }
+    if (pre.status === "fulfilled" && pre.value?.code === 1) {
+      for (const item of pre.value.data?.data?.["1"] || []) {
+        const [title, artist] = String(item.keyword || "").split(" - ");
+        add(item.business_key || item.id, title, artist || "");
+      }
+    }
+    renderResults(songs, keyword, true);
+    if (!songs.length) return;
+
+    const path = route.status === "fulfilled" && route.value?.code === 1 ? route.value?.data?.u : "";
+    showEmbed(
+      path ? GQB + path : `${GQB}/s/${encodeURIComponent(keyword)}`,
+      "代理不可用，已切换为嵌入模式：点击左侧歌曲，在下方歌曲宝面板里播放/下载。",
+    );
+  }
+
   async function search(keyword) {
     const kw = String(keyword || "").trim();
     if (!kw) return;
@@ -112,14 +178,24 @@
     setStatus("正在搜索…");
     searchBtn.disabled = true;
     try {
-      const data = await api("search", { keyword: kw });
-      if (token !== state.token) return;
-      if (data.code !== 1) throw new Error(data.msg || "搜索失败");
-      renderResults(data.data.songs, data.data.keyword || kw, data.data.partial);
+      if (state.mode === "embed") {
+        await searchEmbed(kw, token);
+      } else {
+        const data = await api("search", { keyword: kw });
+        if (token !== state.token) return;
+        if (data.code !== 1) throw new Error(data.msg || "搜索失败");
+        renderResults(data.data.songs, data.data.keyword || kw, data.data.partial);
+      }
       input.value = kw;
     } catch (e) {
       if (token !== state.token) return;
-      setStatus(e?.message || "搜索失败，请稍后重试", true);
+      // 代理不可用（403/500/未配置）时自动降级到歌曲宝嵌入模式。
+      try {
+        await searchEmbed(kw, token);
+        input.value = kw;
+      } catch (inner) {
+        setStatus(inner?.message || e?.message || "搜索失败，请稍后重试", true);
+      }
     } finally {
       if (token === state.token) searchBtn.disabled = false;
     }
@@ -169,6 +245,13 @@
     state.playUrl = "";
     state.usedProxyFile = false;
     markCurrent(song);
+    if (state.mode === "embed") {
+      showEmbed(
+        `${GQB}/music/${encodeURIComponent(song.id)}`,
+        `已载入《${song.title}》，请在下方歌曲宝面板中点击播放或下载。`,
+      );
+      return;
+    }
     player.hidden = false;
     titleEl.textContent = song.title || "未命名歌曲";
     artistEl.textContent = song.artist || "歌手未知";
@@ -200,6 +283,13 @@
       }
     } catch (e) {
       if (token !== state.token) return;
+      if (state.mode !== "embed") {
+        showEmbed(
+          `${GQB}/music/${encodeURIComponent(song.id)}`,
+          "代理播放失败，已切换为嵌入模式：请在下方歌曲宝面板中播放/下载。",
+        );
+        return;
+      }
       setStatus(e?.message || "播放失败，请稍后重试", true);
     }
   }
@@ -238,6 +328,13 @@
 
   async function download() {
     if (!state.current) return;
+    if (state.mode === "embed") {
+      showEmbed(
+        `${GQB}/music/${encodeURIComponent(state.current.id)}`,
+        "请在下方歌曲宝面板中点击「下载歌曲」。",
+      );
+      return;
+    }
     const original = downloadBtn.innerHTML;
     downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
     downloadBtn.disabled = true;
@@ -293,6 +390,10 @@
 
   playBtn.addEventListener("click", togglePlay);
   downloadBtn.addEventListener("click", download);
+  embedClose.addEventListener("click", () => {
+    embedBox.hidden = true;
+    iframe.removeAttribute("src");
+  });
   closeBtn.addEventListener("click", () => {
     audio.pause();
     audio.removeAttribute("src");

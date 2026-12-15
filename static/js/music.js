@@ -66,7 +66,15 @@
       signal: AbortSignal.timeout(options.timeout || 45000),
       cache: "no-store",
     });
-    if (!res.ok) throw new Error(`代理返回 HTTP ${res.status}`);
+    if (!res.ok) {
+      let payload = null;
+      try {
+        payload = await res.json();
+      } catch {
+        /* 非 JSON 错误页 */
+      }
+      throw new Error(payload?.msg || `代理返回 HTTP ${res.status}`);
+    }
     return res.json();
   }
 

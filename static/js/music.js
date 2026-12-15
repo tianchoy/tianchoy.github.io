@@ -162,12 +162,15 @@
       }
     }
     renderResults(songs, keyword, true);
-    if (!songs.length) return;
-
+    // 即使联想接口全部失败，也直接内嵌歌曲宝的搜索结果页：
+    // 这个页面是普通导航，不受 fetch 的 CORS 限制，用户可直接在其中播放/下载。
     const path = route.status === "fulfilled" && route.value?.code === 1 ? route.value?.data?.u : "";
+    const url = path ? GQB + path : `${GQB}/s/${encodeURIComponent(keyword)}`;
     showEmbed(
-      path ? GQB + path : `${GQB}/s/${encodeURIComponent(keyword)}`,
-      "代理不可用，已切换为嵌入模式：点击左侧歌曲，在下方歌曲宝面板里播放/下载。",
+      url,
+      songs.length
+        ? "代理不可用，已切换为嵌入模式：点击左侧歌曲，在下方歌曲宝面板里播放/下载。"
+        : "已打开歌曲宝搜索面板，请在下方页面中直接选择歌曲播放/下载。",
     );
   }
 

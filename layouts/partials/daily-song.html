@@ -6,7 +6,7 @@
 <aside class="daily-song" id="dailySong" data-title="{{ $title }}" aria-label="每日一首歌">
     <button type="button" class="daily-song-btn" id="dailySongToggle" aria-label="播放每日一首歌：{{ $title }}" aria-pressed="false" title="{{ $title }}{{ with $artist }} - {{ . }}{{ end }}">
         <span class="daily-song-disc" aria-hidden="true"><i class="fas fa-play" id="dailySongIcon"></i></span>
-        <span class="daily-song-label">每日一首歌</span>
+        <span class="daily-song-label">{{ $title }}</span>
     </button>
     <span class="daily-song-track" aria-hidden="true">{{ $title }}{{ with $artist }}<small>{{ . }}</small>{{ end }}</span>
     <audio id="dailySongAudio" src="{{ $audio }}" preload="metadata"></audio>

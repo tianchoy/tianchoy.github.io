@@ -134,7 +134,9 @@ body[theme="dark"] .daily-song {
 @media (max-width: 720px) {
   .daily-song {
     right: 10px;
-    top: 48%;
+    top: auto;
+    bottom: 1rem;
+    transform: none;
   }
   .daily-song-btn {
     width: 58px;

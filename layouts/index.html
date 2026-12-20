@@ -1,101 +1,94 @@
-{{- /* 2026-11-15：原 /about/ 的内容并入首页，独立「关于」页下线。
-       内容源是 content/_index.md（正文 + gear 清单），/about/ 由 static/about/index.html
-       做自动跳转，旧链接不会 404。首页仍复用主题的 home/profile.html 资料卡。
-       社交链接只在「在别处」出现（params.home.profile.social = false，资料卡不再铺图标行）；
-       首页不列文章清单，内容入口交给导航「文章」。 */ -}}
+{{- /* 首页重排（2026-12-20）：极简两栏个人主页。
+       左侧：身份 + 入口（读文章 / 聊聊）+ 在别处；
+       右侧：只保留关于我。内容源仍是 content/_index.md，
+       写作台可直接编辑正文；社交链接仍读站点配置 + social.yml。 */ -}}
 {{- define "title" }}{{ .Site.Title }}{{ end -}}
 
 {{- define "content" -}}
     {{- $params := .Scratch.Get "params" -}}
+    {{- $profile := .Site.Params.home.profile | default dict -}}
+    {{- $email := .Site.Params.social.Email | default "" -}}
+
+    {{- /* 社交链接直接取站点配置 + social.yml 的 Url/Prefix/Template，
+           写作台改账号后这里会跟着变。 */ -}}
+    {{- $catalog := resources.Get "data/social.yml" | transform.Unmarshal -}}
+    {{- $rename := dict "email" "邮箱" "rss" "订阅" -}}
+    {{- $links := slice -}}
+    {{- range $key, $value := .Site.Params.social -}}
+        {{- if not $value }}{{ continue }}{{ end -}}
+        {{- $s := $key | lower | index $catalog | default dict -}}
+        {{- $id := "" -}}
+        {{- if reflect.IsMap $value -}}
+            {{- $id = $value.id | default "" -}}
+            {{- with $value.url }}{{ $s = dict "Url" . | merge $s }}{{ end -}}
+            {{- with $value.prefix }}{{ $s = dict "Prefix" . | merge $s }}{{ end -}}
+            {{- with $value.template }}{{ $s = dict "Template" . | merge $s }}{{ end -}}
+        {{- else if ne $value true -}}
+            {{- $id = $value -}}
+        {{- end -}}
+        {{- $url := "" -}}
+        {{- with $s.Url -}}
+            {{- $url = . | relLangURL -}}
+        {{- else -}}
+            {{- $tpl := $s.Template | default "%v" -}}
+            {{- with $s.Prefix }}{{ $tpl = . | strings.TrimSuffix "/" | printf "%v/%%v" }}{{ end -}}
+            {{- $url = printf (string $tpl) (string $id) -}}
+        {{- end -}}
+        {{- if $url -}}
+            {{- $label := index $rename ($key | lower) | default ($s.Title | default $key) -}}
+            {{- $icon := "" -}}
+            {{- with $s.Icon }}{{ with .Class }}{{ $icon = . }}{{ end }}{{ end -}}
+            {{- $external := and (not (hasPrefix $url "mailto:")) (ne (urls.Parse $url).Host "") -}}
+            {{- $links = $links | append (dict "url" $url "label" $label "icon" $icon "weight" ($s.Weight | default 999) "external" $external) -}}
+        {{- end -}}
+    {{- end -}}
+
     <div class="page home home-about about-page">
-        {{- /* 首屏资料卡：头像 + 名字 + 副标题 + 社交图标 */ -}}
-        {{- partial "home/profile.html" . -}}
-
-        {{- /* 关于我：正文来自 content/_index.md，写作台可直接编辑 */ -}}
-        <section class="about-section about-me" id="about" aria-labelledby="about-me-heading">
-            <h2 id="about-me-heading">关于我</h2>
-            <div class="about-content">
-                {{- dict "Content" .Content "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | safeHTML -}}
+        {{- /* 左侧：身份 + 入口 + 在别处 */ -}}
+        <header class="home-intro">
+            {{- with $profile.avatarURL -}}
+            <div class="home-intro-avatar">
+                <img src="{{ . }}" alt="{{ $profile.title | default $.Site.Title }}" width="72" height="72">
             </div>
-        </section>
+            {{- end -}}
 
-        {{- /* 在别处：社交链接直接取站点配置 + social.yml 的 Url/Prefix/Template，
-               不另抄一份地址，写作台改账号后这里会跟着变。 */ -}}
-        {{- $catalog := resources.Get "data/social.yml" | transform.Unmarshal -}}
-        {{- $rename := dict "email" "邮箱" "rss" "订阅" -}}
-        {{- $links := slice -}}
-        {{- range $key, $value := .Site.Params.social -}}
-            {{- if not $value }}{{ continue }}{{ end -}}
-            {{- $s := $key | lower | index $catalog | default dict -}}
-            {{- $id := "" -}}
-            {{- if reflect.IsMap $value -}}
-                {{- $id = $value.id | default "" -}}
-                {{- with $value.url }}{{ $s = dict "Url" . | merge $s }}{{ end -}}
-                {{- with $value.prefix }}{{ $s = dict "Prefix" . | merge $s }}{{ end -}}
-                {{- with $value.template }}{{ $s = dict "Template" . | merge $s }}{{ end -}}
-            {{- else if ne $value true -}}
-                {{- $id = $value -}}
+            <h1 class="home-intro-title">{{ $profile.title | default .Site.Title }}</h1>
+            {{- with $profile.subtitle -}}
+                <p class="home-intro-subtitle">{{ . }}</p>
             {{- end -}}
-            {{- $url := "" -}}
-            {{- with $s.Url -}}
-                {{- $url = . | relLangURL -}}
-            {{- else -}}
-                {{- $tpl := $s.Template | default "%v" -}}
-                {{- with $s.Prefix }}{{ $tpl = . | strings.TrimSuffix "/" | printf "%v/%%v" }}{{ end -}}
-                {{- $url = printf (string $tpl) (string $id) -}}
-            {{- end -}}
-            {{- if $url -}}
-                {{- $label := index $rename ($key | lower) | default ($s.Title | default $key) -}}
-                {{- /* 图标取 social.yml 的 Font Awesome 类，「在别处」只渲染图标、不铺文字 */ -}}
-                {{- $icon := "" -}}
-                {{- with $s.Icon }}{{ with .Class }}{{ $icon = . }}{{ end }}{{ end -}}
-                {{- $external := and (not (hasPrefix $url "mailto:")) (ne (urls.Parse $url).Host "") -}}
-                {{- $links = $links | append (dict "url" $url "label" $label "icon" $icon "weight" ($s.Weight | default 999) "external" $external) -}}
-            {{- end -}}
-        {{- end -}}
 
-        {{- with $links -}}
-        <section class="about-section about-elsewhere" aria-labelledby="elsewhere-heading">
-            <h2 id="elsewhere-heading">在别处</h2>
-            {{- /* 只留图标：平台名放进 aria-label 供读屏使用，另写进 data-label，
-                   hover / 键盘聚焦时由 CSS 浮出小标签，纯图标也不会让人猜不出是哪儿。
-                   不再输出原生 title，避免与 CSS 气泡重复提示。
-                   没有图标定义的平台退回通用链接图标。 */ -}}
-            <div class="elsewhere-icons">
-                {{- range sort . "weight" -}}
-                <a class="elsewhere-icon" href="{{ .url }}" data-label="{{ .label }}" aria-label="{{ .label }}"{{ if .external }} target="_blank" rel="noopener noreferrer"{{ end }}>
-                    {{- with .icon -}}<i class="{{ . }}" aria-hidden="true"></i>{{- else -}}<i class="fas fa-link fa-fw" aria-hidden="true"></i>{{- end -}}
-                </a>
+            <nav class="home-intro-actions" aria-label="首页入口">
+                <a class="home-action home-action-primary" href="{{ "/posts/" | relLangURL }}">读文章 <span aria-hidden="true">→</span></a>
+                {{- with $email -}}
+                    <a class="home-action" href="mailto:{{ . }}">聊聊 <span aria-hidden="true">↗</span></a>
                 {{- end -}}
-            </div>
-        </section>
-        {{- end -}}
+            </nav>
 
-        {{- /* 装备：硬件 / 软件两组 Key: value 清单（对齐 antfu.me/use） */ -}}
-        {{- with .Params.gear -}}
-        <section class="about-section about-gear" aria-labelledby="gear-heading">
-            <h2 id="gear-heading">装备</h2>
-            <div class="gear-groups">
-                <div class="gear-group">
-                    <h3>硬件</h3>
-                    <dl>
-                        {{- range .hardware -}}
-                        <div class="gear-row"><dt>{{ .label }}</dt><dd>{{ .name }}</dd></div>
-                        {{- end -}}
-                    </dl>
+            {{- with $links -}}
+            <section class="home-elsewhere" aria-labelledby="elsewhere-heading">
+                <h2 id="elsewhere-heading">在别处</h2>
+                <div class="elsewhere-links">
+                    {{- range sort . "weight" -}}
+                    <a class="elsewhere-link" href="{{ .url }}" aria-label="{{ .label }}"{{ if .external }} target="_blank" rel="noopener noreferrer"{{ end }}>
+                        {{- with .icon }}<i class="{{ . }}" aria-hidden="true"></i>{{ else }}<i class="fas fa-link fa-fw" aria-hidden="true"></i>{{ end -}}
+                    </a>
+                    {{- end -}}
                 </div>
-                <div class="gear-group">
-                    <h3>软件</h3>
-                    <dl>
-                        {{- range .software -}}
-                        <div class="gear-row"><dt>{{ .label }}</dt><dd>{{ .name }}</dd></div>
-                        {{- end -}}
-                    </dl>
-                </div>
-            </div>
-        </section>
-        {{- end -}}
+            </section>
+            {{- end -}}
+        </header>
 
+        {{- /* 右侧：只保留关于我 */ -}}
+        <div class="home-body">
+            <section class="home-section about-section about-me" id="about" aria-labelledby="about-me-heading">
+                <div class="home-section-head">
+                    <h2 id="about-me-heading">关于我</h2>
+                </div>
+                <div class="about-content">
+                    {{- dict "Content" .Content "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | safeHTML -}}
+                </div>
+            </section>
+        </div>
     </div>
     {{- partial "daily-song.html" . -}}
 {{- end -}}

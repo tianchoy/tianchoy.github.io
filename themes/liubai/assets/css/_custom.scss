@@ -168,268 +168,129 @@ $nav-hover-bg-dark: rgba(255, 255, 255, .07);
 }
 
 // ==============================
-// 首页 / 关于内容：参考 antfu.me 的窄单栏 prose —— 纯文字段落 + 细分隔线 +
-// Key: value 式清单。不用卡片、胶囊、图标或品牌色，层级全靠字号与留白。
-// 2026-11-15 起关于页并入首页，layouts/index.html 给容器同时挂 home-about
-// 与 about-page：about-page 复用下方通用排版，home-about 负责资料卡节奏、
-// 分区标题与「最近写了」。
+// 首页内容流：右侧只保留「关于我」一段，细线 + 留白 + 中性色。
+// 「在别处」已移到左侧身份区，最近文章列表已移除。
 // ==============================
 .about-page {
-  max-width: 42rem;
+  max-width: 68rem;
   width: 100%;
 
-  .about-content {
+  .home-section {
+    padding: 1.6rem 0;
+    border-top: 1px solid $nav-line;
     text-align: left;
+
+    &:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+
+  .home-section-head {
+    display: flex;
+    align-items: baseline;
+    gap: .75rem;
+    margin-bottom: 1rem;
+  }
+
+  .home-section-head h2 {
+    margin: 0;
+    font-size: 1.5625rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1.2;
+    color: $nav-strong;
+  }
+
+  .about-content {
     font-size: .95rem;
-    line-height: 1.72;
+    line-height: 1.8;
+    color: $global-font-color;
 
-    p { margin: .7rem 0; }
+    p {
+      margin: 0 0 .9rem;
 
-    ul, ol {
-      margin: 1rem 0;
-
-      li { margin: .4rem 0; }
-    }
-  }
-
-  .about-elsewhere {
-    margin-top: 1.5rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid $nav-line;
-    font-size: .875rem;
-
-    h2 {
-      margin: 0 0 .45rem;
-      font-size: .875rem;
-      font-weight: 700;
-      letter-spacing: .08em;
-      color: $nav-strong;
+      &:last-child { margin-bottom: 0; }
     }
 
-    // 「在别处」只放图标：等大的圆角小方块排成一行，中性色起步，
-    // hover / 键盘聚焦才亮起站点强调色，保持窄栏 prose 的克制。
-    .elsewhere-icons {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: .55rem;
-    }
+    ul, ol { margin: 1rem 0; }
+    li { margin: .35rem 0; }
 
-    .elsewhere-icon {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 2.15rem;
-      height: 2.15rem;
-      border: 1px solid $nav-line;
-      border-radius: .6rem;
-      color: $nav-soft;
-      text-decoration: none;
-      transition: color .2s ease, border-color .2s ease, background-color .2s ease, transform .2s ease;
+    a {
+      color: $single-link-color;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-decoration-color: rgba(45, 150, 189, .4);
+      text-underline-offset: .18em;
+      transition: color .2s ease, text-decoration-color .2s ease;
 
-      i {
-        font-size: 1rem;
-        line-height: 1;
-      }
-
-      &:hover,
-      &:focus-visible {
-        color: $single-link-color;
-        border-color: rgba(45, 150, 189, .45);
-        background-color: rgba(45, 150, 189, .07);
-        transform: translateY(-2px);
-        outline: none;
-      }
-
-      // 纯图标靠小标签说明去向；名称由模板写进 data-label，不必再铺一遍文字
-      &::after {
-        content: attr(data-label);
-        position: absolute;
-        bottom: calc(100% + .45rem);
-        left: 50%;
-        transform: translate(-50%, .25rem);
-        padding: .15rem .5rem;
-        border-radius: .35rem;
-        background: $nav-strong;
-        color: #fff;
-        font-size: .72rem;
-        line-height: 1.5;
-        white-space: nowrap;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity .2s ease, transform .2s ease;
-      }
-
-      &:hover::after,
-      &:focus-visible::after {
-        opacity: .94;
-        transform: translate(-50%, 0);
+      &:hover {
+        color: $single-link-hover-color;
+        text-decoration-color: currentColor;
       }
     }
   }
 
-  .about-gear {
-    margin-top: 1.5rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid $nav-line;
+  .elsewhere-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
 
-    h2 {
-      margin: 0 0 1rem;
-      font-size: .875rem;
-      font-weight: 700;
-      letter-spacing: .08em;
+  .elsewhere-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    padding: 0;
+    border: 1px solid $nav-line;
+    border-radius: .6rem;
+    color: $nav-soft;
+    text-decoration: none;
+    transition: color .2s ease, border-color .2s ease, background-color .2s ease, transform .2s ease;
+
+    i { font-size: 1rem; }
+
+    &:hover,
+    &:focus-visible {
       color: $nav-strong;
-    }
-
-    .gear-groups {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0 2.5rem;
-
-      @media (max-width: 680px) {
-        grid-template-columns: 1fr;
-        gap: 1.25rem;
-      }
-    }
-
-    h3 {
-      margin: 0 0 .35rem;
-      font-size: .9rem;
-      font-weight: 700;
-      color: $nav-strong;
-    }
-
-    dl { margin: 0; }
-
-    .gear-row {
-      display: flex;
-      align-items: baseline;
-      gap: .75rem;
-      padding: .3rem 0;
-      border-bottom: 1px solid $nav-line;
-      font-size: .875rem;
-      line-height: 1.6;
-
-      &:last-child { border-bottom: 0; }
-
-      dt {
-        flex: none;
-        width: 4.5rem;
-        font-weight: 600;
-        color: $nav-soft;
-      }
-
-      dd {
-        margin: 0;
-        color: $nav-strong;
-      }
+      border-color: $nav-soft;
+      background-color: $nav-hover-bg;
+      transform: translateY(-1px);
+      outline: none;
     }
   }
 
   [theme=dark] & {
-    .gear-row dt {
-      color: $nav-soft-dark;
+    .home-section { border-top-color: $nav-line-dark; }
+
+    .home-section-head h2 { color: $nav-strong-dark; }
+
+    .about-content {
+      color: #c9ccd1;
+
+      a {
+        color: $single-link-color-dark;
+        text-decoration-color: rgba(85, 189, 226, .4);
+
+        &:hover { color: $single-link-hover-color-dark; }
+      }
     }
 
-    .about-elsewhere h2,
-    .about-gear h2 {
-      color: $nav-strong-dark;
-    }
-
-    .about-elsewhere,
-    .about-gear { border-top-color: $nav-line-dark; }
-
-    .gear-row { border-bottom-color: $nav-line-dark; }
-
-    h1,
-    h3,
-    .gear-row dd { color: $nav-strong-dark; }
-
-    .about-elsewhere .elsewhere-icon {
+    .elsewhere-link {
       color: $nav-soft-dark;
       border-color: $nav-line-dark;
 
       &:hover,
       &:focus-visible {
-        color: $single-link-color-dark;
-        border-color: rgba(85, 189, 226, .45);
-        background-color: rgba(85, 189, 226, .1);
-      }
-
-      &::after {
-        background: #eeeef0;
-        color: #292a2d;
+        color: $nav-strong-dark;
+        border-color: $nav-soft-dark;
+        background-color: $nav-hover-bg-dark;
       }
     }
   }
-}
 
-// ==============================
-// 首页合并关于页后的专属节奏（layouts/index.html）
-// ==============================
-.page.home.home-about {
-  padding-bottom: 2rem;
-
-  // 主题用 transform: translateY(16vh) 把资料卡往下推；transform 不参与布局，
-  // 下面一接正文就会与后续区块、页脚重叠，改成真实的上内边距。
-  // 选择器必须比站点后面那条 .page.home .home-profile{padding:0} 更具体，
-  // 否则 padding 被压成 0，头像会顶到 56px 高的 fixed 导航栏底下。
-  // 2026-11-15：留白从 4rem 加到 5.5rem 起步。内容超高时页面是从 main 顶部
-  // 开始排的，这段 padding 就是头像与 3.5rem 高 fixed 导航条之间唯一的缓冲，
-  // 太窄会出现「头像贴着导航、往上滑一下就被糊掉」的观感。
-  .home-profile {
-    -webkit-transform: none;
-    transform: none;
-    padding-top: clamp(5.5rem, 11vh, 8rem);
-    margin-bottom: 2rem;
-  }
-
-  .about-section {
-    margin-top: 1.5rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid $nav-line;
-    text-align: left;
-
-    > h2 {
-      margin: 0 0 .85rem;
-      font-size: .9rem;
-      font-weight: 700;
-      letter-spacing: .06em;
-      color: $nav-strong;
-    }
-  }
-
-  // about-content 不在主题的 .content 容器内，正文链接要自己着色
-  .about-content a {
-    color: $single-link-color;
-    text-decoration: none;
-    border-bottom: 1px solid rgba(45, 150, 189, .35);
-    transition: color .2s ease, border-color .2s ease;
-
-    &:hover {
-      color: $single-link-hover-color;
-      border-bottom-color: currentColor;
-    }
-  }
-
-  [theme=dark] & {
-    .about-section {
-      border-top-color: $nav-line-dark;
-
-      > h2 { color: $nav-strong-dark; }
-    }
-
-    .about-content a {
-      color: $single-link-color-dark;
-      border-bottom-color: rgba(85, 189, 226, .4);
-
-      &:hover {
-        color: $single-link-hover-color-dark;
-        border-bottom-color: currentColor;
-      }
-    }
-  }
 }
 
 // 访问量统计（不蒜子）
@@ -998,48 +859,30 @@ body[theme="dark"] {
 }
 
 // ==============================
-// 首页资料区：极简 hero 精修（仅首页；关于页不受影响）
-// 1) 整屏一屏展示、无滚动条：主题 .wrapper 已是 flex 纵向列、main flex:1、footer 贴底，
-//    整页高度本就等于一屏；之前给 .page.home 又加了 min-height: calc(100vh - 3.5rem)，
-//    把内容区撑到近一屏，再叠加底部 footer（统计+版权）就超过一屏 → 出现滚动条。
-//    这里去掉 .page.home 的 100vh 约束，改让 main 在其高度内垂直居中 hero 即可。
-// 2) 统一垂直节奏：头像 → 姓名 → 简介 → 社交，间距用一致比例，
-//    去掉原先被主题 .5rem padding 在姓名/简介之间撑出的大空隙
-// 3) 去掉原先那条“正好等于图标行宽”的细分隔线——它像图标的下划线，反而显随意；
-//    极简下用留白分区更干净。若想保留分隔，可把 .links 的 border-top 打开。
-// 4) 头像略缩小、姓名加一点字距、简介用次级色弱化，层级更清楚
+// 首页首屏：左侧身份区 + 右侧内容流
+// 2026-12-20：桌面两栏，左栏放身份、入口与「在别处」，右栏只放关于我。
+// 首页隐藏站点页头（标题 + 导航），左栏 sticky，窄屏自动堆叠。
 // ==============================
 .page.home {
-  text-align: center;
-  // 桌面端保留主题给 .page 的 padding-top（页头高）作兜底：
-  // 即便浏览器不支持 :has()，hero 也只是不居中、不会被固定页头遮住
+  text-align: left;
 }
 
-// 仅在首页：让 main 在其高度（= 100vh - footer）内垂直居中 hero
-// 注：主题 .wrapper 在首页会带 home 类（baseof 里按 .IsHome 加的），
-// 这里用普通类选择器，兼容主题所用的 Sass 编译器（不支持 :has()）。
-// 2026-11-15：改成「安全居中」。原来用 align-items:center，一旦首页内容比
-// main 高（现在有关于我 / 在别处 / 装备三段，矮窗口和手机上必然超出），
-// .container 会向上溢出 main，头像顶部落在视口之外：滚到顶也露不出来，
-// 一直压在 fixed 毛玻璃导航条后面。交叉轴改回 flex-start，居中交给
-// .container 的 auto margin —— 空间够时上下平分，空间不够时 auto margin
-// 自动归零，内容从顶部正常排布，可一路往下滚。
 .wrapper.home {
+  // 首页不做站点导航：顶部标题、菜单、汉堡按钮一起收起，
+  // 内容入口交给左侧「读文章 / 聊聊」按钮。
+  // 主题对两个页头用了 ID 选择器，这里也要带 ID 才能压过。
+  > #header-desktop,
+  > #header-mobile { display: none; }
+
   main {
-    display: flex;
-    align-items: flex-start;
+    display: block;
     min-height: 0;
   }
 
   .container {
     width: 100%;
-    margin-top: auto;
-    margin-bottom: auto;
-  }
-
-  // 由 flex 居中接管，不再需要页头占位
-  .page.home {
-    padding-top: 0;
+    margin-top: 0;
+    margin-bottom: 0;
   }
 }
 
@@ -1048,102 +891,156 @@ body[theme="dark"] {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.page.home .home-profile {
-  transform: none;          // 去掉主题默认 translateY(16vh)
-  padding: 0;
-  text-align: center;
-  animation: liubai-rise .9s cubic-bezier(.22, .61, .36, 1) both;
-
-  .home-avatar {
-    margin-bottom: 1.1rem;
-
-    img {
-      width: 7rem;          // 比主题 8rem 略小，更克制
-    }
-  }
-
-  .home-title {
-    margin: 0;
-    padding: 0;             // 清掉主题 .5rem padding，节奏自己控
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: .04em;  // 中文名稍加字距更舒展
-  }
-
-  .home-subtitle {
-    margin: .5rem 0 0;
-    padding: 0;
-    font-size: .95rem;
-    font-weight: 400;
-    line-height: 1.7;       // 留白：行高放宽，呼吸更顺
-    color: $global-font-secondary-color;
-  }
-
+.page.home.home-about {
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  gap: 0 clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+  padding-top: clamp(3rem, 8vh, 5rem);
+  padding-bottom: 3rem;
+  text-align: left;
 }
 
-// ==============================
-// 首页资料卡：小头像居左，右侧依次是名字与一句话简介（沿用关于页并入前
-// about-head 的观感）。主题 partial 输出 avatar / title / subtitle 三个平级节点，
-// 用 grid-template-areas 重排即可；社交图标行已收进「在别处」分区，
-// 资料卡不再渲染 .links（params.home.profile.social = false）。
-// 选择器带 .home-about，特异性高于上面的 .page.home .home-profile（居中 + padding:0）。
-// ==============================
-.page.home.home-about .home-profile {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    "avatar title"
-    "avatar subtitle";
+.home-intro {
+  position: sticky;
+  top: 3rem;
+  align-self: start;
+  animation: liubai-rise .8s cubic-bezier(.22, .61, .36, 1) both;
+}
+
+.home-intro-avatar {
+  margin: 0 0 1.2rem;
+
+  img {
+    display: block;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 .3618em rgba(0, 0, 0, .05);
+  }
+}
+
+.home-intro-title {
+  margin: 0;
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .02em;
+  color: $nav-strong;
+}
+
+.home-intro-subtitle {
+  margin: .6rem 0 0;
+  font-size: .78rem;
+  line-height: 1.7;
+  color: $nav-soft;
+}
+
+.home-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-top: 1.4rem;
+}
+
+.home-action {
+  display: inline-flex;
   align-items: center;
-  column-gap: 1.25rem;
-  row-gap: 0;
-  text-align: left;
+  gap: .4rem;
+  padding: .48rem .9rem;
+  border: 1px solid $nav-line;
+  border-radius: 999px;
+  font-size: .8rem;
+  color: $nav-soft;
+  text-decoration: none;
+  transition: color .2s ease, border-color .2s ease, background-color .2s ease, transform .2s ease;
 
-  .home-avatar {
-    grid-area: avatar;
-    align-self: center;
-    padding: 0;
-    margin: 0;
+  &:hover,
+  &:focus-visible {
+    color: $nav-strong;
+    border-color: $nav-soft;
+    background-color: $nav-hover-bg;
+    transform: translateY(-1px);
+    outline: none;
+  }
 
-    img {
-      display: block;
-      width: 4.25rem;
-      height: 4.25rem;
-      margin: 0;
-      border-radius: 50%;
-      box-shadow: 0 0 0 .3618em rgba(0, 0, 0, .05);
+  &.home-action-primary {
+    color: #fff;
+    background: $nav-strong;
+    border-color: $nav-strong;
+
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+      border-color: $single-link-color;
+      background: $single-link-color;
     }
   }
+}
 
-  .home-title {
-    grid-area: title;
-    align-self: end;
-    margin: 0;
-    padding: 0;
-    font-size: 1.75rem;
+.home-elsewhere {
+  margin-top: 1.5rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid $nav-line;
+
+  h2 {
+    margin: 0 0 .7rem;
+    font-size: .78rem;
     font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: .04em;
-    color: $nav-strong;
+    letter-spacing: .08em;
+    color: $nav-soft;
   }
+}
 
-  .home-subtitle {
-    grid-area: subtitle;
-    align-self: start;
-    margin: .35rem 0 0;
-    padding: 0;
-    font-size: .9rem;
-    font-weight: 400;
-    line-height: 1.6;
-    color: $global-font-secondary-color;
-  }
-
+.home-body {
+  min-width: 0;
 }
 
 [theme=dark] {
-  .page.home.home-about .home-profile {
-    .home-title { color: $nav-strong-dark; }
-    .home-subtitle { color: $nav-soft-dark; }
+  .home-intro-subtitle { color: $nav-soft-dark; }
+
+  .home-intro-title { color: $nav-strong-dark; }
+
+  .home-intro-avatar img {
+    box-shadow: 0 0 0 .3618em rgba(255, 255, 255, .08);
+  }
+
+  .home-action {
+    color: $nav-soft-dark;
+    border-color: $nav-line-dark;
+
+    &:hover,
+    &:focus-visible {
+      color: $nav-strong-dark;
+      border-color: $nav-soft-dark;
+      background-color: $nav-hover-bg-dark;
+    }
+  }
+
+  .home-elsewhere {
+    border-top-color: $nav-line-dark;
+
+    h2 { color: $nav-soft-dark; }
+  }
+}
+
+@media (max-width: 900px) {
+  .page.home.home-about {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .home-intro {
+    position: static;
+  }
+
+}
+
+@media (max-width: 680px) {
+  .page.home.home-about {
+    padding-top: 3rem;
+    padding-bottom: 2rem;
   }
 }
 

@@ -2,42 +2,16 @@
 title: "特严赤傲"
 description: "特严赤傲 · 写代码，也记录生活。散文、随笔与日常的私人笔记。"
 date: 2022-01-01
-# 2026-11-15：原「关于」页内容并入首页，这里成为首页的内容源文件。
-# 「关于我」正文由用户本人定稿（口语版），Essay / 饭否 / 邮件三个链接地址保持不变；
-# 写作台编辑正文时 frontmatter 原样保留。
-# 装备清单由 layouts/index.html 渲染成「硬件 / 软件」两组 Key: value 清单；
-# 写作台编辑正文时 frontmatter 原样保留，这份清单不会被后台保存吃掉。
-gear:
-  hardware:
-    - label: "电脑"
-      name: "MacBook Pro M1"
-    - label: "手机"
-      name: "iPhone 15 Pro"
-    - label: "手表"
-      name: "Apple Watch SE"
-    - label: "耳机"
-      name: "AirPods 4"
-  software:
-    - label: "代码编辑器"
-      name: "Wu editor / Winc"
-    - label: "iOS"
-      name: "Xcode"
-    - label: "Android"
-      name: "Android Studio"
-    - label: "鸿蒙"
-      name: "DevEco Studio"
-    - label: "代码托管"
-      name: "GitHub"
-    - label: "AI 助手"
-      name: "CodeBuddy"
-    - label: "音乐"
-      name: "波点音乐"
+# 2026-12-20：首页正文源文件。页面只保留「最近写了 / 关于我 / 在别处」，
+# 装备清单已移除。写作台编辑正文时 frontmatter 原样保留。
 ---
 
-崇尚极简主义。靠写代码为生，喜欢用手机记录生活，也是个爱写故事的老青年。
+I’m Chinese, and I love this country. I try to keep things simple. I write code for a living, but I’d rather be documenting everyday life with my phone — little moments, ordinary scenes, things I don’t want to forget.
 
-我写的东西也会同步发到 [Essay](https://www.essay.ink/tianchao) 上。你要是玩[饭否](https://fanfou.com/tianchoy)，我的日常碎碎念都在那儿。想找我就直接[发邮件](mailto:tianchoy@live.com)，我特别乐意跟人聊天，若可以给我讲关于你的故事，那就再好不过了。
+I’ve always loved telling stories, and that hasn’t changed as I’ve gotten older. If anything, I appreciate them more now.
 
-不上班的时候：在家看看喜剧、侦探剧，听点摇滚乐，打打台球，看看英超，再就是出门到街头吃点小吃。
+I also cross-post my writing over on [Essay](https://www.essay.ink/tianchao). If you’re on [Fanfou](https://fanfou.com/tianchoy), that’s where the day-to-day stuff lives. And if you want to get in touch, just [email](mailto:tianchoy@live.com) me — I’m always happy to hear from people.
 
-感谢你的到来。
+Off the clock: comedies, thrillers and detective shows at home, rock on the speakers, playing pool, and watching the Premier League. Plus whichever chicken dish I can get my hands on — I’m always up for a good chicken meal.
+
+Thanks for stopping by. I hope you find something here you enjoy.

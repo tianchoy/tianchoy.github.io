@@ -47,5 +47,5 @@
 {{- $music := .Site.Params.music | default dict -}}
 {{- $audio := $music.audioURL | default "" -}}
 {{- if and $audio (or .IsHome (eq .Section "posts")) -}}
-<link rel="stylesheet" href="/css/daily-song.css">
+<link rel="stylesheet" href="/css/daily-song.css?v=3">
 {{- end -}}

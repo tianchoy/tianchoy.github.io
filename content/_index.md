@@ -1,5 +1,5 @@
 ---
-title: "特严赤傲"
+title: "特严赤傲🇨🇳"
 description: "特严赤傲 · 写代码，也记录生活。散文、随笔与日常的私人笔记。"
 date: 2022-01-01
 # 2026-12-20：首页正文源文件。页面只保留「最近写了 / 关于我 / 在别处」，
@@ -14,4 +14,6 @@ I also cross-post my writing over on [Essay](https://www.essay.ink/tianchao). If
 
 Off the clock: comedies, thrillers and detective shows at home, rock on the speakers, playing pool, and watching the Premier League. Plus whichever chicken dish I can get my hands on — I’m always up for a good chicken meal.
 
-Thanks for stopping by. I hope you find something here you enjoy.
+I hope you find something here you enjoy.
+
+Thanks for stopping by. ❤️

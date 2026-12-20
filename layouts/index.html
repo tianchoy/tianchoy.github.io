@@ -80,10 +80,7 @@
 
         {{- /* 右侧：只保留关于我 */ -}}
         <div class="home-body">
-            <section class="home-section about-section about-me" id="about" aria-labelledby="about-me-heading">
-                <div class="home-section-head">
-                    <h2 id="about-me-heading">关于我</h2>
-                </div>
+            <section class="home-section about-section about-me" id="about" aria-label="关于我">
                 <div class="about-content">
                     {{- dict "Content" .Content "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | safeHTML -}}
                 </div>

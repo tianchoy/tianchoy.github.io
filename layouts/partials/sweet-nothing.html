@@ -1,0 +1,19 @@
+{{- /* 一句话：放在首页左栏「在别处」下方，数据来自 lovelive.tools 接口（经评论服务的 Netlify Function 代理）。 */ -}}
+{{- $proxy := .Site.Params.sweetNothing.proxyURL | default "https://wondrous-chimera-eeddf5.netlify.app/.netlify/functions/quote" -}}
+<section class="home-quote" id="sweetNothing" data-proxy="{{ $proxy }}" aria-label="一句话">
+    <h2>一句话</h2>
+    <p class="home-quote-text" id="sweetNothingText" aria-live="polite">正在读一句话…</p>
+    <div class="home-quote-actions">
+        <button type="button" class="quote-vote" data-vote="1" disabled>
+            <i class="fas fa-thumbs-up fa-fw" aria-hidden="true"></i>
+            <span>喜欢</span>
+            <span class="quote-count"></span>
+        </button>
+        <button type="button" class="quote-vote" data-vote="0" disabled>
+            <i class="fas fa-thumbs-down fa-fw" aria-hidden="true"></i>
+            <span>不喜欢</span>
+            <span class="quote-count"></span>
+        </button>
+    </div>
+</section>
+<script src="/js/sweet-nothing.js?v=1" defer></script>

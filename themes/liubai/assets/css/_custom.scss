@@ -989,6 +989,30 @@ body[theme="dark"] {
   }
 }
 
+.home-quote-refresh {
+  margin-left: .45rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: $nav-soft;
+  cursor: pointer;
+  opacity: .75;
+  transition: opacity .2s ease, color .2s ease;
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    color: $nav-strong;
+    opacity: 1;
+    outline: none;
+  }
+
+  &:disabled { cursor: default; }
+}
+
 .home-quote-text {
   margin: 0;
   font-size: .82rem;
@@ -1078,6 +1102,13 @@ body[theme="dark"] {
   }
 
   .home-quote-text { color: $nav-strong-dark; }
+
+  .home-quote-refresh {
+    color: $nav-soft-dark;
+
+    &:hover:not(:disabled),
+    &:focus-visible:not(:disabled) { color: $nav-strong-dark; }
+  }
 
   .quote-vote {
     color: $nav-soft-dark;

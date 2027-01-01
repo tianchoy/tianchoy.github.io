@@ -6,10 +6,12 @@
 
   const proxy = root.dataset.proxy;
   const textEl = root.querySelector('#sweetNothingText');
+  const refreshBtn = root.querySelector('#sweetNothingRefresh');
   const buttons = Array.from(root.querySelectorAll('.quote-vote'));
   const STORE_KEY = 'sweetNothing.voteList';
 
   let current = null;
+  let loading = false;
   let voting = false;
   let error = '';
 
@@ -41,21 +43,30 @@
       const like = btn.dataset.vote === '1';
       btn.querySelector('.quote-count').textContent =
         String(like ? current.likeCount : current.dislikeCount);
-      btn.disabled = voting || voted;
+      btn.disabled = loading || voting || voted;
       btn.classList.toggle('is-voted', voted && (like ? current.myVote === 1 : current.myVote === 0));
     });
   }
 
   async function load() {
+    if (loading) return;
+    loading = true;
+    error = '';
+    refreshBtn.disabled = true;
+    buttons.forEach((btn) => { btn.disabled = true; });
+    textEl.textContent = '正在读一句话…';
     try {
       const res = await fetch(proxy, { cache: 'no-store' });
       const data = await res.json();
       if (data.code !== 200 || !data.returnObj) throw new Error('bad response');
       current = { ...data.returnObj, myVote: null };
-      render();
     } catch {
       error = '一句话暂时没能读到';
-      buttons.forEach((btn) => { btn.disabled = true; });
+      textEl.textContent = error;
+    } finally {
+      loading = false;
+      refreshBtn.disabled = false;
+      render();
     }
   }
 
@@ -84,6 +95,7 @@
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => vote(Number(btn.dataset.vote)));
   });
+  refreshBtn.addEventListener('click', load);
 
   load();
 })();
